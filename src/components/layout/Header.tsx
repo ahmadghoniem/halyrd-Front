@@ -25,8 +25,6 @@ const Header: React.FC<HeaderProps> = ({ showConfiguration, onToggleConfiguratio
   let headerText = sessionId && `#${shortSessionId}`
   if (sessionId && capital) headerText += ` - $${formattedCapital}`
 
-
-
   const handleThemeToggle = (): void => {
     startTransition(() => {
       toggleTheme()

@@ -59,68 +59,13 @@ status badge.
 - **WHEN** the objectives panel renders, regardless of whether every eligibility criterion is currently met
 - **THEN** no card or element in the panel displays a combined "Eligible" / aggregate eligibility state
 
-## REMOVED Requirements
+## Notes on removed prop-firm requirements
 
-### Requirement: Profit target card
-**Reason**: Halyrd has no fixed profit-percentage target — eligibility is
-expectancy-based (positive expectancy after fees), not a percentage-of-capital
-gate (Architecture D4).
-
-**Migration**: Profitability evidence is no longer shown as a target/progress
-pair in this panel. Expectancy is surfaced in the metrics strip
-(`console-metrics`), and eligibility (which depends on positive expectancy
-among other criteria) is surfaced on the header status badge.
-
-The objectives panel previously rendered a profit-target card showing
-realized profit progress against a fixed percentage target of starting
-capital.
-
-#### Scenario: Profit target no longer rendered
-- **WHEN** the objectives panel renders
-- **THEN** no profit-target card or fixed profit-percentage target is shown
-
-### Requirement: Consistency rule card
-**Reason**: the consistency rule (capping any single day's share of total
-profit) is not enforced anywhere in Halyrd's risk engine; the profitability
-definition is constant across every evaluation preset and never depends on
-day-to-day profit distribution.
-
-**Migration**: no replacement — consistency is not part of Halyrd's
-eligibility model. No data is migrated.
-
-The objectives panel previously rendered a consistency-rule card showing the
-highest single day's profit share against a percentage threshold.
-
-#### Scenario: Consistency rule no longer rendered
-- **WHEN** the objectives panel renders
-- **THEN** no consistency-rule card or single-day profit-share threshold is shown
-
-### Requirement: Minimum trading days card
-**Reason**: replaced by the evaluation window, which tracks elapsed days
-against a window that extends if the trade floor is unmet, rather than a
-fixed minimum count of days traded (Architecture D4).
-
-**Migration**: use the evaluation-window card (day X of N) instead.
-
-The objectives panel previously rendered a minimum-trading-days card showing
-the count of days with at least one trade against a fixed minimum.
-
-#### Scenario: Minimum trading days no longer rendered
-- **WHEN** the objectives panel renders
-- **THEN** no minimum-trading-days card or fixed day-count minimum is shown
-
-### Requirement: Minimum profitable days card
-**Reason**: replaced by the trade floor plus expectancy-based eligibility;
-Halyrd does not require a minimum count of profitable days, since
-profitability is judged on aggregate expectancy after fees, not day-by-day.
-
-**Migration**: use the trade-floor card (current vs. floor closed trades)
-plus the expectancy figure in the metrics strip instead.
-
-The objectives panel previously rendered a minimum-profitable-days card
-showing the count of days with greater than 0.5% gain against a fixed
-minimum.
-
-#### Scenario: Minimum profitable days no longer rendered
-- **WHEN** the objectives panel renders
-- **THEN** no minimum-profitable-days card or fixed profitable-day-count minimum is shown
+The prop-firm-era profit-target, consistency-rule, minimum-trading-days, and
+minimum-profitable-days cards (and their corresponding objectives-slice keys)
+are deleted from the codebase by this change — see `proposal.md` and
+`design.md` for the full rationale and migration notes per card. They are
+omitted from a `REMOVED Requirements` section here because they predate this
+repo's adoption of OpenSpec tracking and were never captured as requirements
+in `openspec/specs/console/spec.md`; there is nothing in the synced base spec
+for the archive tooling to remove.

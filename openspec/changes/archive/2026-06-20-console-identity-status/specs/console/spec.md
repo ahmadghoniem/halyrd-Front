@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Header identity cluster
 The console header SHALL render an agent identity cluster — agent name,

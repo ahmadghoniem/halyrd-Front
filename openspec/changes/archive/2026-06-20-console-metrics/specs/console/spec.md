@@ -15,16 +15,14 @@ backend definition), NOT divided by the count of days that had trades.
 - **THEN** the metric is shown as-is
 - **AND** no promotion, eligibility, or UI flow is blocked because of it
 
-## REMOVED Requirements
+## Notes on the removed prop-firm metric
 
-### Requirement: Prop-firm Avg R/R metric
-**Reason:** the "Avg R/R" card showed a `maxRR`-based planned reward:risk, a
-stop-loss / prop-firm concept that does not apply to spot mean-reversion (exits are
-signal-based, "risk" is position-size %).
-**Migration:** the card's grid slot is repurposed to display `trades_per_day`; the
-realized win/loss ratio (`ratio_avg_win_loss`) is intentionally not surfaced.
-
-#### Scenario: Avg R/R is gone
-- **WHEN** the KPI strip renders
-- **THEN** no "Avg R/R" / maxRR card is present
-- **AND** its slot shows the `trades_per_day` metric instead
+The prop-firm-era "Avg R/R" card (`maxRR`-based planned reward:risk — a
+stop-loss / prop-firm concept that does not apply to spot mean-reversion,
+where exits are signal-based and "risk" is position-size %) is deleted from
+the codebase by this change; its grid slot is repurposed to display
+`trades_per_day` (the realized win/loss ratio, `ratio_avg_win_loss`, is
+intentionally not surfaced). This is omitted from a `REMOVED Requirements`
+section here because it predates this repo's adoption of OpenSpec tracking
+and was never captured as a requirement in `openspec/specs/console/spec.md`;
+there is nothing in the synced base spec for the archive tooling to remove.

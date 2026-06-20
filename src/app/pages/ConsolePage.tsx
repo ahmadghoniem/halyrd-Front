@@ -1,7 +1,7 @@
 import SettingsDashboard from "@/app/SettingsDashboard"
 import Footer from "@/components/layout/Footer"
 import Header from "@/components/layout/Header"
-import DailyRecapView from "@/features/daily-recap/components/DailyRecapView"
+import AgentJournalFeed from "@/features/agent-journal/components/AgentJournalFeed"
 import ObjectivesDashboard from "@/features/objectives-tracking/components/ObjectivesDashboard"
 import EquityCurveChart from "@/features/performance-chart/components/EquityCurveChart"
 import PerformanceDashboard from "@/features/performance-metrics/components/PerformanceDashboard"
@@ -31,7 +31,7 @@ const ConsolePage: React.FC = () => {
             </div>
             <div className="flex flex-col gap-2 pl-2">
               {showConfiguration ? <SettingsDashboard /> : <ObjectivesDashboard />}
-              <DailyRecapView />
+              <AgentJournalFeed />
               <Footer />
             </div>
           </div>

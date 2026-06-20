@@ -22,7 +22,7 @@ const Footer: React.FC<FooterProps> = ({ className }) => {
             <div className="flex items-center justify-between gap-1">
               <div className="flex items-center gap-2">
                 <a
-                  href="https://github.com/ahmadghoniem/Rewynd"
+                  href="https://github.com/ahmadghoniem/Halyrd"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-foreground transition-colors"
@@ -48,8 +48,8 @@ const Footer: React.FC<FooterProps> = ({ className }) => {
         <Separator orientation="horizontal" className="mb-2" />
         <div>
           <span>
-            © 2025 Rewynd— Not affiliated with FxReplay and intended solely for educational
-            practice, not financial guidance.
+            © 2026 Halyrd — Self-custodial AI trading agent. For educational use only, not
+            financial advice.
           </span>
         </div>
       </CardContent>

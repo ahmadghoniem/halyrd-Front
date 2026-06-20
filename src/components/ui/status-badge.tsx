@@ -5,30 +5,30 @@ import { cn } from "@/utils"
 const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className }) => {
   const getStatusConfig = (status: StatusBadgeProps["status"]) => {
     switch (status) {
-      case "sync":
+      case "Paper trading":
         return {
-          label: "Sync",
+          label: "Paper trading",
           variant: "secondary" as const,
-          dotColor: "bg-violet-500",
-          className: "bg-violet-100 text-violet-800 dark:bg-violet-900/20 dark:text-violet-400"
+          dotColor: "bg-muted-foreground",
+          className: ""
         }
-      case "funded":
+      case "Eligible":
         return {
-          label: "Funded",
+          label: "Eligible",
+          variant: "outline" as const,
+          dotColor: "bg-primary",
+          className: ""
+        }
+      case "Live":
+        return {
+          label: "Live",
           variant: "buy" as const,
           dotColor: "bg-success",
           className: "bg-accent-success text-accent-success-foreground"
         }
-      case "in-progress":
+      case "Demoted":
         return {
-          label: "In Progress",
-          variant: "secondary" as const,
-          dotColor: "bg-yellow-500",
-          className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
-        }
-      case "failed":
-        return {
-          label: "Failed",
+          label: "Demoted",
           variant: "sell" as const,
           dotColor: "bg-danger",
           className: "bg-accent-danger text-accent-danger-foreground"
@@ -38,8 +38,8 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className }) => {
         return {
           label: "Unknown",
           variant: "secondary" as const,
-          dotColor: "bg-gray-500",
-          className: "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400"
+          dotColor: "bg-muted-foreground",
+          className: ""
         }
     }
   }

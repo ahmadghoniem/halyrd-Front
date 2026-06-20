@@ -1,29 +1,38 @@
+import type { EvaluationPreset } from "@/types"
+
 interface Objectives {
-  minimumTradingDays: boolean
-  minimumProfitableDays: boolean
-  profitTarget: boolean
-  consistencyRule: boolean
   dailyDrawdown: boolean
   maxDrawdown: boolean
-  consistencyRuleBroken: boolean
   maxDailyLossBroken: boolean
   maxDrawdownBroken: boolean
 }
 
 const INITIAL_OBJECTIVES: Objectives = {
-  minimumTradingDays: false,
-  minimumProfitableDays: false,
-  profitTarget: false,
-  consistencyRule: false,
   dailyDrawdown: false,
   maxDrawdown: false,
-  consistencyRuleBroken: false,
   maxDailyLossBroken: false,
   maxDrawdownBroken: false
 }
 
+interface EvaluationProgress {
+  closedTrades: number
+  tradeFloor: number
+  windowDayElapsed: number
+  windowDays: number
+  activePreset: EvaluationPreset
+}
+
+const INITIAL_EVALUATION_PROGRESS: EvaluationProgress = {
+  closedTrades: 6,
+  tradeFloor: 10,
+  windowDayElapsed: 4,
+  windowDays: 14,
+  activePreset: "Balanced"
+}
+
 export const createObjectivesSlice = (set: any, get: any) => ({
   objectives: INITIAL_OBJECTIVES,
+  ...INITIAL_EVALUATION_PROGRESS,
 
   resetObjectives: () =>
     set({
@@ -48,17 +57,18 @@ export const createObjectivesSlice = (set: any, get: any) => ({
     }))
   },
 
+  updateEvaluationProgress: (progress: Partial<EvaluationProgress>) => {
+    set((state: any) => ({
+      ...state,
+      ...progress
+    }))
+  },
+
   getChallengeStatus: (): string => {
     const state = get()
     const objectives = state.objectives
 
-    const allObjectivesMet =
-      objectives.minimumTradingDays &&
-      objectives.minimumProfitableDays &&
-      objectives.profitTarget &&
-      objectives.consistencyRule &&
-      objectives.dailyDrawdown &&
-      objectives.maxDrawdown
+    const allObjectivesMet = objectives.dailyDrawdown && objectives.maxDrawdown
 
     const anyBreakingRulesViolated = objectives.maxDailyLossBroken || objectives.maxDrawdownBroken
 

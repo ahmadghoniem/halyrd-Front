@@ -1,10 +1,12 @@
-import rewyndIcon from "@/assets/icon.png"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import StatusBadge from "@/components/ui/status-badge"
 import { ThemeToggleButton } from "@/components/ui/ThemeToggleButton"
+import AgentWatchlistGroup from "@/features/agent-watchlist/components/AgentWatchlistGroup"
 import { useTheme } from "@/hooks/useTheme"
 import { useThemeTransition } from "@/hooks/useThemeTransition"
 import useAppStore from "@/store/useAppStore"
-import { Settings } from "lucide-react"
+import { ArrowUpRight, Settings } from "lucide-react"
 import React from "react"
 
 interface HeaderProps {
@@ -15,15 +17,7 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ showConfiguration, onToggleConfiguration }) => {
   const { isDark, toggleTheme } = useTheme()
   const { startTransition } = useThemeTransition()
-  const capital = useAppStore((state) => state.sessionData.capital)
-  const sessionData = useAppStore((state) => state.sessionData)
-
-  const sessionId = sessionData?.id
-  const formattedCapital = capital && `${(capital / 1000).toFixed(0)}K`
-  const shortSessionId = sessionId && sessionId.slice(-8)
-
-  let headerText = sessionId && `#${shortSessionId}`
-  if (sessionId && capital) headerText += ` - $${formattedCapital}`
+  const agent = useAppStore((state) => state.agent)
 
   const handleThemeToggle = (): void => {
     startTransition(() => {
@@ -35,16 +29,25 @@ const Header: React.FC<HeaderProps> = ({ showConfiguration, onToggleConfiguratio
     <>
       <div className="border-border/50 bg-card mb-2 flex w-full items-center justify-between rounded-lg border p-2.5">
         <div className="flex items-center gap-3">
-          <img
-            src={rewyndIcon}
-            alt="Rewynd"
-            className="h-8 w-8 shrink-0"
-            style={{ filter: isDark ? "none" : "invert(1)" }}
-          />
-          <div className="bg-border/50 h-4 w-px"></div>
-          {headerText && (
-            <h1 className="text-foreground text-lg font-semibold uppercase">{headerText}</h1>
+          <div className="flex flex-col gap-0.5">
+            <h1 className="text-foreground text-lg font-semibold">{agent.name}</h1>
+            <span className="text-muted-foreground text-xs">
+              {agent.strategy.name} · v{agent.strategy.version}
+            </span>
+          </div>
+          <Badge variant="outline" className="uppercase">
+            {agent.market_mode}
+          </Badge>
+          <StatusBadge status={agent.status} />
+          {agent.status === "Eligible" && (
+            <Button variant="outline" size="sm" disabled className="h-8 px-3 text-xs font-medium">
+              <ArrowUpRight className="mr-1.5 h-3 w-3" />
+              Promote to live
+            </Button>
           )}
+          <AgentWatchlistGroup />
+          {/* reserved slot: track-record proof link */}
+          <div />
         </div>
 
         <div className="flex items-center gap-2">

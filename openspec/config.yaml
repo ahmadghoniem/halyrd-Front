@@ -1,0 +1,66 @@
+schema: spec-driven
+
+context: |
+  Project: halyrd-front — the Halyrd dashboard (the product UI). Currently a
+  Vite + React 19 playground (package name "rewynd", prop-firm heritage) being
+  evolved, one console component at a time, into the Halyrd agent console.
+
+  Halyrd product: a self-custodial AI paper-trading agent that proves risk
+  discipline on paper (PAPER -> ELIGIBLE -> LIVE -> DEMOTED), then graduates to
+  live trading on BSC. "The Risk Engine is the product": pre-trade vetoes emit
+  a `risk_veto` the user can SEE in the journal and over WebSocket. Spot-only
+  for now (market_mode=spot, D20). No fixed profit target — eligibility = positive
+  expectancy after fees + trade floor met + no max-DD breach, over an evaluation
+  window that extends if the floor is unmet (D4).
+
+  Stack (locked):
+  - Vite 7, React 19, TypeScript 5.9, react-router 8 (shell only — disposable)
+  - Tailwind v4 (src/index.css, @theme inline tokens), shadcn "new-york", lucide icons
+  - Zustand 5 (feature slices composed in src/store/useAppStore.ts), Recharts 2
+  - Aliases (components.json): @/components, @/components/ui, @/utils, @/hooks
+
+  Design system = implemented code only (do NOT derive from external docs):
+  - Tokens live in src/index.css (--background/--card/--primary/--success/--danger/
+    --profitable/--accent-success/--accent-danger/--muted-foreground/--border...).
+    Never invent colors/radius/spacing. Standard Tailwind scale only. Desktop-only.
+  - Reuse src/components/ui primitives (Card, Badge incl. buy/sell variants,
+    Separator, Tooltip, Dialog, Select, status-badge) and existing feature patterns.
+  - shadcn rules (.claude/skills/shadcn/rules/): semantic tokens only; Badge variants
+    for status (no raw color spans); no manual dark: overrides; gap-* not space-*;
+    size-* when w==h; cn() for conditional classes; full Card composition; lucide only.
+
+  Frozen backend contract (Halyrd "API & DSL Reference" section 4 — link, do not redefine):
+  - Agent { id, name, status, phase, market_mode, last_heartbeat }
+  - EquitySnapshot { ts, equity, phase, dd_from_peak }
+  - Trade { ts, pair, side, size, entry, exit, pnl, fees, hold_s, risk_pct, phase }
+  - JournalEntry { ts, type, tags[], body }
+  - Metrics { net_return_pct, max_drawdown_pct, expectancy, trades_per_day, win_rate, ratio_avg_win_loss }
+  - Objective { rule, current, limit, headroom_pct }   ·   Block { ts, layer, rule, reason, order_ref }
+  - WS /ws/agents/current events: snapshot, trade, journal_entry, risk_veto, status_change
+  - Error codes (FE behavior): RISK_VETO (journal line + risk flash),
+    QUOTE_DIVERGENCE / QUOTE_STALE / INSUFFICIENT_LIQUIDITY (journal skip line)
+
+  Scope: console page only. Build against mock fixtures (src/data) + Zustand slices;
+  there is NO live API in this repo yet. Capability name for all console specs: `console`.
+
+  Portability (this repo moves into the Halyrd monorepo later as apps/dashboard,
+  a TanStack Start target): keep value in framework-agnostic feature components +
+  Zustand stores; keep router/shell thin. proposal.md + delta specs stay path-free;
+  only design.md and tasks.md name src/ paths.
+
+rules:
+  proposal:
+    - Name the change after the slice (e.g. console-journal); prefix with console- .
+    - Explicit In scope / Out of scope for THIS slice only; link Halyrd doc sections by name.
+    - State which existing components are added / modified / removed.
+  specs:
+    - Use GIVEN/WHEN/THEN scenarios. Capability is always `console`.
+    - Reference frozen contract field names and section 4 error codes; never redefine shapes.
+  design:
+    - Name React paths under src/ (components, store slices, data fixtures).
+    - Reuse existing ui primitives + tokens; cite the exact token / variant used.
+    - Keep feature components framework-agnostic (no react-router imports in features).
+  tasks:
+    - Checkbox altitude only — one line per task.
+    - Group primitives (shadcn add) then feature (src/features/...) then integration (src/app).
+    - End each group with an OBSERVABLE acceptance outcome (no build/lint/test commands).

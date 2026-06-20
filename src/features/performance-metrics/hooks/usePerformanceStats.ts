@@ -55,8 +55,18 @@ export function usePerformanceStats(extractedTrades: Trade[]): PerformanceStats 
 
     const worstLoss = losingTrades.length > 0 ? Math.min(...losingTrades.map((t) => t.realized)) : 0
 
-    const uniqueDays = new Set(trades.map((t) => t.date.toDateString())).size
-    const tradesPerDay = uniqueDays > 0 ? trades.length / uniqueDays : 0
+    // trades_per_day = closed trades / evaluation-window days elapsed (Halyrd
+    // risk.py:136), NOT divided by the count of days that had a trade — that
+    // would overstate the rate. Until an agent evaluation window is wired,
+    // derive window days from the trade date span (first..last calendar day).
+    const tradeDates = trades.map((t) => t.date.getTime())
+    const earliestDate = Math.min(...tradeDates)
+    const latestDate = Math.max(...tradeDates)
+    const calendarWindowDays = Math.max(
+      1,
+      Math.round((latestDate - earliestDate) / (1000 * 60 * 60 * 24)) + 1
+    )
+    const tradesPerDay = calendarWindowDays > 0 ? trades.length / calendarWindowDays : 0
     const averageDuration = trades.reduce((sum, t) => sum + t.duration, 0) / trades.length
 
     const totalProfit = winningTrades.reduce((sum, t) => sum + t.realized, 0)

@@ -38,7 +38,7 @@ const TradeHistoryPlaceholder: React.FC = () => {
           <h3 className="text-foreground mb-2 text-base font-medium">No trades recorded</h3>
 
           <p className="text-muted-foreground text-sm">
-            Sync Rewynd with FxReplay to see trade details.
+            Waiting for the agent's first trades.
           </p>
         </div>
       </div>

@@ -1,12 +1,12 @@
 import useAppStore from "@/store/useAppStore"
 import React from "react"
 import { usePerformanceStats } from "../hooks/usePerformanceStats"
-import AvgRRCard from "./AvgRRCard"
 import BalanceAndRealizedPnlCard from "./BalanceAndRealizedPnlCard"
 import CurrentStreakCard from "./CurrentStreakCard"
 import LossesSummaryCard from "./LossesSummaryCard"
 import ProfitFactorCard from "./ProfitFactorCard"
 import TraderExpectancyCard from "./TraderExpectancyCard"
+import TradesPerDayCard from "./TradesPerDayCard"
 import WinRateCard from "./WinRateCard"
 import WinsSummaryCard from "./WinsSummaryCard"
 
@@ -28,7 +28,7 @@ const PerformanceDashboard: React.FC = () => {
         className="col-span-full lg:col-span-4"
       />
       <WinRateCard extractedTrades={extractedTrades} className="col-span-full lg:col-span-2" />
-      <AvgRRCard extractedTrades={extractedTrades} className="col-span-full lg:col-span-1" />
+      <TradesPerDayCard stats={stats} className="col-span-full lg:col-span-1" />
       <ProfitFactorCard extractedTrades={extractedTrades} className="col-span-full lg:col-span-1" />
       <LossesSummaryCard stats={stats} className="col-span-full lg:col-span-3" />
       <WinsSummaryCard stats={stats} className="col-span-full lg:col-span-3" />

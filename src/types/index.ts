@@ -4,7 +4,7 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import * as TogglePrimitive from "@radix-ui/react-toggle"
 import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
-// Core type definitions for the Rewynd application
+// Core type definitions for the Halyrd dashboard
 
 export interface Trade {
   asset: string
@@ -27,6 +27,44 @@ export interface Session {
   capital: number | null
   lastUpdated: string | null
 }
+
+// Halyrd agent lifecycle: Paper trading -> Eligible -> Live -> Demoted.
+// Single-valued by construction — never a list or combination of statuses.
+export type AgentStatus = "Paper trading" | "Eligible" | "Live" | "Demoted"
+
+export interface AgentStrategy {
+  name: string
+  version: string
+}
+
+export interface Agent {
+  id: string
+  name: string
+  status: AgentStatus
+  phase: string
+  market_mode: string
+  last_heartbeat: string
+  strategy: AgentStrategy
+  watchlist: string[]
+}
+
+export type JournalEntryType = "risk_veto" | "skip" | "fill" | "trade" | "status" | "note"
+
+export interface JournalEntry {
+  id: string
+  ts: string
+  type: JournalEntryType
+  tags: string[]
+  body: string
+  pair?: string
+}
+
+export interface WatchlistToken {
+  symbol: string
+  logoUrl: string
+}
+
+export type EvaluationPreset = "Conservative" | "Balanced" | "Aggressive" | "Custom"
 
 export interface ChallengeConfiguration {
   profitTarget: number
@@ -248,7 +286,7 @@ export interface DropdownMenuLabelProps extends React.ComponentPropsWithoutRef<
 }
 
 export interface StatusBadgeProps {
-  status: "sync" | "funded" | "in-progress" | "failed"
+  status: AgentStatus
   className?: string
 }
 
@@ -320,6 +358,14 @@ export interface AppStore {
   sessionData: Session
   config: ChallengeConfiguration
   objectives: any
+  agent: Agent
+  journal: JournalEntry[]
+  watchlist: WatchlistToken[]
+  closedTrades: number
+  tradeFloor: number
+  windowDayElapsed: number
+  windowDays: number
+  activePreset: EvaluationPreset
 
   // Trade actions
   setExtractedTrades: (trades: Trade[]) => void
@@ -327,6 +373,12 @@ export interface AppStore {
 
   // Session actions
   setSessionData: (sessionData: Session) => void
+
+  // Agent actions
+  setAgent: (agent: Agent) => void
+
+  // Journal actions
+  prependJournalEntry: (entry: JournalEntry) => void
 
   // Configuration actions
   setConfig: (config: ChallengeConfiguration) => void
@@ -337,5 +389,12 @@ export interface AppStore {
   resetObjectives: () => void
   updateObjective: (objectiveKey: string, status: boolean) => void
   updateBreakingRule: (ruleKey: string, broken: boolean) => void
+  updateEvaluationProgress: (progress: Partial<{
+    closedTrades: number
+    tradeFloor: number
+    windowDayElapsed: number
+    windowDays: number
+    activePreset: EvaluationPreset
+  }>) => void
   getChallengeStatus: () => string
 }

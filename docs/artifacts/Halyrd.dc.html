@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#0a0a0a;}
+  body{font-family:'Satoshi','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;color:#fafafa;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#262626;border-radius:6px;border:2px solid #0a0a0a;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  @keyframes hb{0%,100%{opacity:.35;transform:scale(.85);}50%{opacity:1;transform:scale(1);}}
+  @keyframes drawln{from{stroke-dashoffset:2600;}to{stroke-dashoffset:0;}}
+  @keyframes fadeup{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;width:100%;background:#0a0a0a;color:#fafafa;font-variant-numeric:tabular-nums;">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside style="width:236px;flex:none;background:#0d0d0d;border-right:1px solid #262626;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;">
+    <div style="padding:22px 20px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid #1a1a1a;">
+      <div style="width:26px;height:26px;border-radius:7px;background:#6366f1;display:flex;align-items:center;justify-content:center;flex:none;">
+        <div style="width:11px;height:11px;border:2px solid #0a0a0a;border-radius:50%;border-right-color:transparent;transform:rotate(-30deg);"></div>
+      </div>
+      <div style="font-size:15px;font-weight:700;letter-spacing:.2px;">Halyrd</div>
+      <div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#525252;letter-spacing:.5px;">v2.4</div>
+    </div>
+
+    <nav style="padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex:1;">
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:#525252;padding:6px 10px 8px;">AGENT</div>
+      <div onClick="{{ goConsole }}" style="{{ navConsole }}">
+        <span style="width:15px;display:flex;justify-content:center;">{{ icoConsole }}</span><span>Console</span>
+      </div>
+      <div onClick="{{ goSettings }}" style="{{ navSettings }}">
+        <span style="width:15px;display:flex;justify-content:center;">{{ icoSettings }}</span><span>Settings</span>
+      </div>
+
+      <div style="height:18px;"></div>
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:#525252;padding:6px 10px 8px;display:flex;align-items:center;gap:7px;">
+        <span>RESEARCH</span>
+        <span style="width:6px;height:6px;border-radius:50%;border:1px dashed #6366f1;"></span>
+      </div>
+      <div onClick="{{ goResearch }}" style="{{ navResearch }}">
+        <span style="width:15px;display:flex;justify-content:center;">{{ icoResearch }}</span><span>Strategy Research</span>
+      </div>
+      <div onClick="{{ goBacktest }}" style="{{ navBacktest }}">
+        <span style="width:15px;display:flex;justify-content:center;">{{ icoBacktest }}</span><span>Backtesting</span>
+      </div>
+    </nav>
+
+    <div style="padding:14px 18px;border-top:1px solid #1a1a1a;display:flex;align-items:center;gap:10px;">
+      <div style="width:30px;height:30px;border-radius:7px;background:#1f1f1f;border:1px solid #262626;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#a3a3a3;flex:none;">OP</div>
+      <div style="line-height:1.3;min-width:0;">
+        <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">operator.bsc</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#525252;">0x7a4f…c2e1</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;">
+
+    <!-- DEMOTION BANNER (global) -->
+    <sc-if value="{{ demoted }}" hint-placeholder-val="{{ false }}">
+      <div style="background:linear-gradient(90deg,rgba(239,68,68,0.16),rgba(239,68,68,0.05));border-bottom:1px solid rgba(239,68,68,0.5);padding:14px 32px;display:flex;align-items:center;gap:16px;animation:fadeup .3s ease;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none;"></div>
+        <div style="flex:1;">
+          <div style="font-size:13.5px;font-weight:700;color:#fca5a5;">Agent demoted to PAPER — breached <span style="font-family:'JetBrains Mono',monospace;">max_drawdown ≤ 10%</span></div>
+          <div style="font-size:12px;color:#a3a3a3;margin-top:2px;">Live capital withdrawn at 11:42:07 UTC. Drawdown reached 10.4% against a 10.0% policy ceiling. Track record preserved; agent resumes forward-testing.</div>
+        </div>
+        <button onClick="{{ clearDemotion }}" style="background:transparent;border:1px solid rgba(239,68,68,0.5);color:#fca5a5;font-family:inherit;font-size:12px;font-weight:600;padding:7px 14px;border-radius:6px;cursor:pointer;">Acknowledge</button>
+      </div>
+    </sc-if>
+
+    <!-- ROUTE: CONSOLE -->
+    <sc-if value="{{ isConsole }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1280px;width:100%;margin:0 auto;padding:0 32px 64px;">
+
+      <!-- HEADER -->
+      <header style="display:flex;align-items:center;gap:18px;padding:22px 0 18px;position:sticky;top:0;background:#0a0a0a;z-index:20;border-bottom:1px solid #1a1a1a;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="font-size:18px;font-weight:700;letter-spacing:.2px;">Meridian-3</div>
+          <div style="width:1px;height:18px;background:#333;"></div>
+          <div style="{{ badgeWrap }}">
+            <span style="width:6px;height:6px;border-radius:50%;background:{{ badgeDot }};"></span>
+            <span>{{ badgeLabel }}</span>
+            <sc-if value="{{ demoted }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(99,102,241,0.14);color:#a5b4fc;border:1px solid rgba(99,102,241,0.35);margin-left:2px;">PAPER</span></sc-if>
+          </div>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:20px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#6366f1;animation:hb 1.4s ease-in-out infinite;"></span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#a3a3a3;">heartbeat <span style="color:#fafafa;">42ms</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#a3a3a3;">
+            <span style="width:7px;height:7px;border-radius:2px;border:1px solid #6366f1;background:rgba(99,102,241,0.25);"></span>
+            BSC · <span style="color:#fafafa;">CONNECTED</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- IDENTITY CARD -->
+      <div style="margin-top:18px;background:#171717;border:1px solid #262626;border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:13px;">
+          <div style="width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#1f1f1f,#171717);border:1px solid #2e2e2e;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#a5b4fc;flex:none;">M3</div>
+          <div style="line-height:1.4;">
+            <div style="font-size:13px;font-weight:600;">Meridian-3</div>
+            <div style="font-size:11px;color:#737373;">Momentum · BTC/ETH · 1H</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:26px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;">
+          <div><div style="font-size:9.5px;letter-spacing:.6px;color:#525252;text-transform:uppercase;margin-bottom:3px;">ERC-8004 ID</div><div style="font-size:12px;color:#d4d4d4;">#4471</div></div>
+          <div><div style="font-size:9.5px;letter-spacing:.6px;color:#525252;text-transform:uppercase;margin-bottom:3px;">Profile URI</div><div style="font-size:12px;color:#d4d4d4;">ipfs://bafy…m3a9</div></div>
+          <div><div style="font-size:9.5px;letter-spacing:.6px;color:#525252;text-transform:uppercase;margin-bottom:3px;">Contract</div><div style="font-size:12px;color:#d4d4d4;">0x9c1d…84bf</div></div>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:9px;">
+          <a style="font-size:12px;color:#a3a3a3;text-decoration:none;padding:6px 11px;border:1px solid #262626;border-radius:6px;cursor:pointer;">Track record</a>
+          <a style="font-size:12px;color:#a5b4fc;text-decoration:none;padding:6px 11px;border:1px solid rgba(99,102,241,0.35);border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:6px;">BSCScan <span style="font-size:11px;">↗</span></a>
+        </div>
+      </div>
+
+      <!-- EQUITY HERO -->
+      <div style="margin-top:16px;background:#171717;border:1px solid #262626;border-radius:12px;padding:20px 22px 14px;">
+        <div style="display:flex;align-items:flex-start;gap:24px;">
+          <div>
+            <div style="font-size:11.5px;color:#737373;letter-spacing:.4px;text-transform:uppercase;font-weight:600;">Paper equity</div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px;">
+              <div style="font-size:34px;font-weight:700;letter-spacing:-.5px;">$11,240<span style="color:#525252;">.18</span></div>
+              <div style="font-size:15px;font-weight:600;color:#22c55e;">+12.4%</div>
+            </div>
+            <div style="font-size:12px;color:#737373;margin-top:3px;">Started $10,000 · 64 days ago</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:2px;background:#0f0f0f;border:1px solid #262626;border-radius:7px;padding:3px;">
+              <div style="font-size:11px;color:#737373;padding:5px 11px;border-radius:5px;cursor:pointer;">7D</div>
+              <div style="font-size:11px;color:#737373;padding:5px 11px;border-radius:5px;cursor:pointer;">30D</div>
+              <div style="font-size:11px;color:#fafafa;padding:5px 11px;border-radius:5px;background:#1f1f1f;cursor:pointer;">ALL</div>
+            </div>
+            <div style="display:flex;gap:14px;margin-left:6px;font-size:11px;">
+              <div style="display:flex;align-items:center;gap:6px;color:#a3a3a3;"><span style="width:14px;height:2px;background:#6366f1;border-radius:2px;"></span>Equity</div>
+              <div style="display:flex;align-items:center;gap:6px;color:#a3a3a3;"><span style="width:14px;height:0;border-top:1.5px dashed #818cf8;"></span>HWM</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative;margin-top:14px;">
+          <svg viewBox="0 0 1180 300" preserveAspectRatio="none" style="width:100%;height:240px;display:block;">
+            <defs>
+              <linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.30"></stop>
+                <stop offset="100%" stop-color="#6366f1" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="66" x2="1180" y2="66" stroke="#22c55e" stroke-width="1" stroke-dasharray="2 5" opacity="0.4" vector-effect="non-scaling-stroke"></line>
+            <path d="M0 267.1 L23.1 268.2 L46.3 256.8 L69.4 240.2 L92.5 225.9 L115.7 219.8 L138.8 206.3 L162 191.6 L185.1 180.2 L208.2 179.7 L231.4 171.6 L254.5 168.5 L277.6 169.5 L300.8 161.8 L323.9 160.9 L347.1 143.4 L370.2 134.5 L393.3 132.9 L416.5 129.1 L439.6 125.8 L462.7 123.5 L485.9 120.7 L509 114.9 L532.2 103.3 L555.3 102.5 L578.4 88.7 L601.6 74.9 L624.7 57 L647.8 49.4 L671 43 L694.1 56.1 L717.3 86.6 L740.4 113.8 L763.5 131.8 L786.7 144.6 L809.8 163.3 L832.9 190.5 L856.1 170.8 L879.2 156.1 L902.4 134.9 L925.5 110 L948.6 104.8 L971.8 102.3 L994.9 95.9 L1018 86.3 L1041.2 75.3 L1064.3 69.2 L1087.5 66 L1110.6 52.7 L1133.7 39.5 L1156.9 34.1 L1180 28.3 L1180 272 L0 272 Z" fill="url(#eqg)"></path>
+            <path d="M0 267.1 L23.1 267.1 L46.3 256.8 L69.4 240.2 L92.5 225.9 L115.7 219.8 L138.8 206.3 L162 191.6 L185.1 180.2 L208.2 179.7 L231.4 171.6 L254.5 168.5 L277.6 168.5 L300.8 161.8 L323.9 160.9 L347.1 143.4 L370.2 134.5 L393.3 132.9 L416.5 129.1 L439.6 125.8 L462.7 123.5 L485.9 120.7 L509 114.9 L532.2 103.3 L555.3 102.5 L578.4 88.7 L601.6 74.9 L624.7 57 L647.8 49.4 L671 43 L694.1 43 L717.3 43 L740.4 43 L763.5 43 L786.7 43 L809.8 43 L832.9 43 L856.1 43 L879.2 43 L902.4 43 L925.5 43 L948.6 43 L971.8 43 L994.9 43 L1018 43 L1041.2 43 L1064.3 43 L1087.5 43 L1110.6 43 L1133.7 39.5 L1156.9 34.1 L1180 28.3" fill="none" stroke="#818cf8" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.5" vector-effect="non-scaling-stroke"></path>
+            <path d="M0 267.1 L23.1 268.2 L46.3 256.8 L69.4 240.2 L92.5 225.9 L115.7 219.8 L138.8 206.3 L162 191.6 L185.1 180.2 L208.2 179.7 L231.4 171.6 L254.5 168.5 L277.6 169.5 L300.8 161.8 L323.9 160.9 L347.1 143.4 L370.2 134.5 L393.3 132.9 L416.5 129.1 L439.6 125.8 L462.7 123.5 L485.9 120.7 L509 114.9 L532.2 103.3 L555.3 102.5 L578.4 88.7 L601.6 74.9 L624.7 57 L647.8 49.4 L671 43 L694.1 56.1 L717.3 86.6 L740.4 113.8 L763.5 131.8 L786.7 144.6 L809.8 163.3 L832.9 190.5 L856.1 170.8 L879.2 156.1 L902.4 134.9 L925.5 110 L948.6 104.8 L971.8 102.3 L994.9 95.9 L1018 86.3 L1041.2 75.3 L1064.3 69.2 L1087.5 66 L1110.6 52.7 L1133.7 39.5 L1156.9 34.1 L1180 28.3" fill="none" stroke="#6366f1" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 6px rgba(99,102,241,0.4));"></path>
+          </svg>
+          <div style="position:absolute;right:0;top:48px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#22c55e;opacity:.7;background:#0a0a0a;padding:0 4px;">eligible +10%</div>
+          <div style="position:absolute;right:-1px;top:10px;width:9px;height:9px;border-radius:50%;background:#6366f1;border:2px solid #0a0a0a;box-shadow:0 0 0 3px rgba(99,102,241,0.25);"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-family:'JetBrains Mono',monospace;color:#525252;margin-top:4px;padding-top:8px;border-top:1px solid #1f1f1f;">
+          <span>Apr 17</span><span>May 08</span><span>May 29</span><span>Jun 12</span><span>Jun 20</span>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div style="margin-top:16px;{{ kpiWrap }}">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="12">
+          <div style="{{ kpiCell }}">
+            <div style="font-size:10.5px;color:#737373;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ k.label }}</div>
+            <div style="font-weight:600;margin-top:5px;letter-spacing:-.3px;font-size:{{ kpiValSize }};color:{{ k.color }};">{{ k.value }}</div>
+            <div style="font-size:10.5px;color:#525252;margin-top:2px;">{{ k.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- OBJECTIVE BARS -->
+      <div style="margin-top:16px;background:#171717;border:1px solid #262626;border-radius:10px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="font-size:12.5px;font-weight:600;">Evaluation objectives</div>
+          <div style="font-size:11px;color:#737373;">progress toward LIVE eligibility</div>
+          <div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a5b4fc;">4 / 6 met</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;">
+          <sc-for list="{{ objectives }}" as="o" hint-placeholder-count="6">
+            <div>
+              <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;margin-bottom:6px;">
+                <span style="color:#d4d4d4;">{{ o.label }}</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;color:{{ o.color }};font-weight:500;">{{ o.cur }}</span>
+                <span style="font-family:'JetBrains Mono',monospace;color:#525252;font-size:11px;">/ {{ o.target }}</span>
+              </div>
+              <div style="height:5px;background:#0f0f0f;border-radius:3px;overflow:hidden;">
+                <div style="height:100%;width:{{ o.pct }};background:{{ o.color }};border-radius:3px;"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div style="margin-top:24px;display:flex;gap:2px;border-bottom:1px solid #262626;">
+        <div onClick="{{ tabOverview }}" style="{{ tOverview }}">Overview</div>
+        <div onClick="{{ tabTrades }}" style="{{ tTrades }}">Trades</div>
+        <div onClick="{{ tabJournal }}" style="{{ tJournal }}">Journal</div>
+        <div onClick="{{ tabRisk }}" style="{{ tRisk }}">Risk</div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <!-- OVERVIEW -->
+        <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;">
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;overflow:hidden;">
+                <div style="padding:12px 16px;border-bottom:1px solid #1f1f1f;display:flex;align-items:center;"><div style="font-size:12.5px;font-weight:600;">Latest trades</div><div onClick="{{ tabTrades }}" style="margin-left:auto;font-size:11.5px;color:#a5b4fc;cursor:pointer;">View all →</div></div>
+                <sc-for list="{{ trades3 }}" as="t" hint-placeholder-count="3">
+                  <div style="padding:11px 16px;border-bottom:1px solid #161616;display:flex;align-items:center;gap:12px;font-size:12px;">
+                    <span style="font-family:'JetBrains Mono',monospace;color:#737373;font-size:11px;width:52px;">{{ t.time }}</span>
+                    <span style="font-weight:600;width:74px;">{{ t.pair }}</span>
+                    <span style="{{ t.sideStyle }}">{{ t.side }}</span>
+                    <span style="font-family:'JetBrains Mono',monospace;color:#a3a3a3;margin-left:auto;">{{ t.size }}</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-weight:600;width:78px;text-align:right;color:{{ t.pnlColor }};">{{ t.pnl }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;overflow:hidden;">
+                <div style="padding:12px 16px;border-bottom:1px solid #1f1f1f;display:flex;align-items:center;"><div style="font-size:12.5px;font-weight:600;">Reasoning log</div><div onClick="{{ tabJournal }}" style="margin-left:auto;font-size:11.5px;color:#a5b4fc;cursor:pointer;">View all →</div></div>
+                <sc-for list="{{ journal3 }}" as="j" hint-placeholder-count="3">
+                  <div style="padding:12px 16px;border-bottom:1px solid #161616;">
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px;">
+                      <span style="{{ j.tagStyle }}">{{ j.tag }}</span>
+                      <span style="font-size:12px;font-weight:500;">{{ j.title }}</span>
+                      <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#525252;">{{ j.time }}</span>
+                    </div>
+                    <div style="font-size:11.5px;color:#a3a3a3;line-height:1.5;">{{ j.body }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+                <div style="font-size:12.5px;font-weight:600;margin-bottom:14px;">Risk headroom</div>
+                <sc-for list="{{ headroom }}" as="h" hint-placeholder-count="3">
+                  <div style="margin-bottom:14px;">
+                    <div style="display:flex;font-size:11.5px;margin-bottom:6px;"><span style="color:#d4d4d4;">{{ h.label }}</span><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;color:{{ h.color }};">{{ h.val }}</span></div>
+                    <div style="height:5px;background:#0f0f0f;border-radius:3px;overflow:hidden;"><div style="height:100%;width:{{ h.pct }};background:{{ h.color }};border-radius:3px;"></div></div>
+                  </div>
+                </sc-for>
+                <div style="margin-top:4px;padding-top:12px;border-top:1px solid #1f1f1f;display:flex;align-items:center;gap:8px;">
+                  <span style="width:7px;height:7px;border-radius:2px;background:#22c55e;"></span>
+                  <span style="font-size:11.5px;color:#a3a3a3;">Kill switch <span style="color:#fafafa;font-weight:600;">ARMED</span></span>
+                  <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#525252;">3 guardrails active</span>
+                </div>
+              </div>
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+                <div style="font-size:12.5px;font-weight:600;margin-bottom:4px;">Phase status</div>
+                <div style="font-size:11.5px;color:#a3a3a3;line-height:1.5;margin-bottom:14px;">Forward-testing on paper. 2 objectives remain before the agent is eligible for real capital.</div>
+                <div style="display:flex;align-items:center;gap:0;">
+                  <div style="flex:1;text-align:center;"><div style="width:11px;height:11px;border-radius:50%;background:#6366f1;margin:0 auto 7px;box-shadow:0 0 0 3px rgba(99,102,241,0.2);"></div><div style="font-size:10.5px;font-weight:600;color:#a5b4fc;">PAPER</div></div>
+                  <div style="flex:1;height:1px;background:#262626;margin-top:-18px;"></div>
+                  <div style="flex:1;text-align:center;"><div style="width:11px;height:11px;border-radius:50%;border:1.5px solid #333;margin:0 auto 7px;"></div><div style="font-size:10.5px;color:#525252;">ELIGIBLE</div></div>
+                  <div style="flex:1;height:1px;background:#262626;margin-top:-18px;"></div>
+                  <div style="flex:1;text-align:center;"><div style="width:11px;height:11px;border-radius:50%;border:1.5px solid #333;margin:0 auto 7px;"></div><div style="font-size:10.5px;color:#525252;">LIVE</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- TRADES -->
+        <sc-if value="{{ isTrades }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#171717;border:1px solid #262626;border-radius:10px;overflow:hidden;">
+            <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1000px;">
+              <thead>
+                <tr style="border-bottom:1px solid #262626;">
+                  <th style="text-align:left;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Time</th>
+                  <th style="text-align:left;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Pair</th>
+                  <th style="text-align:left;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Side</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Size</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Entry</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Exit</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">PnL</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Fees</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Hold</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Risk %</th>
+                  <th style="text-align:left;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Ver</th>
+                  <th style="text-align:right;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Conf</th>
+                  <th style="text-align:left;padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.5px;color:#737373;text-transform:uppercase;">Phase</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ trades }}" as="t" hint-placeholder-count="10">
+                  <tr style="{{ t.rowStyle }}" style-hover="background:#1c1c1c;">
+                    <td style="padding:11px 14px;font-family:'JetBrains Mono',monospace;color:#737373;font-size:11px;white-space:nowrap;">{{ t.time }}</td>
+                    <td style="padding:11px 14px;font-weight:600;">{{ t.pair }}</td>
+                    <td style="padding:11px 14px;"><span style="{{ t.sideStyle }}">{{ t.side }}</span></td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#a3a3a3;">{{ t.size }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#a3a3a3;">{{ t.entry }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#a3a3a3;">{{ t.exit }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;font-weight:600;color:{{ t.pnlColor }};">{{ t.pnl }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#737373;">{{ t.fees }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#737373;">{{ t.hold }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#737373;">{{ t.risk }}</td>
+                    <td style="padding:11px 14px;font-family:'JetBrains Mono',monospace;color:#a5b4fc;font-size:11px;">{{ t.ver }}</td>
+                    <td style="padding:11px 14px;text-align:right;font-family:'JetBrains Mono',monospace;color:#a3a3a3;">{{ t.conf }}</td>
+                    <td style="padding:11px 14px;"><span style="{{ t.phaseStyle }}">{{ t.phase }}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- JOURNAL -->
+        <sc-if value="{{ isJournal }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:820px;">
+            <sc-for list="{{ journal }}" as="j" hint-placeholder-count="7">
+              <div style="background:#171717;border:1px solid #262626;border-radius:8px;padding:14px 16px;border-left:2px solid {{ j.accent }};">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
+                  <span style="{{ j.tagStyle }}">{{ j.tag }}</span>
+                  <span style="font-size:13px;font-weight:600;">{{ j.title }}</span>
+                  <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#525252;">{{ j.time }}</span>
+                </div>
+                <div style="font-size:12.5px;color:#a3a3a3;line-height:1.6;">{{ j.body }}</div>
+                <sc-if value="{{ j.meta }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:9px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;background:#0f0f0f;border:1px solid #1f1f1f;border-radius:5px;padding:7px 10px;">{{ j.meta }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- RISK -->
+        <sc-if value="{{ isRisk }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+            <!-- POLICY -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <div style="width:7px;height:7px;border-radius:50%;background:#6366f1;"></div>
+                <div style="font-size:13px;font-weight:700;">Policy</div>
+                <div style="font-size:11.5px;color:#737373;">Risk Engine · evaluation rules</div>
+              </div>
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+                <div style="font-size:11.5px;font-weight:600;color:#a3a3a3;margin-bottom:12px;letter-spacing:.3px;">ACTIVE CONFIG</div>
+                <sc-for list="{{ policyCfg }}" as="c" hint-placeholder-count="5">
+                  <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #1a1a1a;font-size:12px;">
+                    <span style="color:#a3a3a3;">{{ c.label }}</span>
+                    <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:600;color:#fafafa;">{{ c.val }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+                <div style="display:flex;align-items:center;margin-bottom:12px;"><div style="font-size:11.5px;font-weight:600;color:#a3a3a3;letter-spacing:.3px;">LAST VETOES</div><div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#ef4444;">3 today</div></div>
+                <sc-for list="{{ vetoes }}" as="v" hint-placeholder-count="3">
+                  <div style="display:flex;gap:11px;padding:9px 0;border-bottom:1px solid #1a1a1a;">
+                    <div style="width:6px;height:6px;border-radius:50%;background:#ef4444;margin-top:5px;flex:none;"></div>
+                    <div style="flex:1;">
+                      <div style="font-size:12px;color:#fca5a5;font-weight:500;">{{ v.rule }}</div>
+                      <div style="font-size:11.5px;color:#a3a3a3;margin-top:2px;line-height:1.5;">{{ v.detail }}</div>
+                    </div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#525252;">{{ v.time }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <!-- PHYSICS -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <div style="width:7px;height:7px;border-radius:2px;background:#a3a3a3;"></div>
+                <div style="font-size:13px;font-weight:700;">Physics</div>
+                <div style="font-size:11.5px;color:#737373;">TWAK Guardrails · hard limits</div>
+              </div>
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+                <div style="font-size:11.5px;font-weight:600;color:#a3a3a3;margin-bottom:12px;letter-spacing:.3px;">GUARDRAILS</div>
+                <sc-for list="{{ guardrails }}" as="g" hint-placeholder-count="5">
+                  <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #1a1a1a;font-size:12px;">
+                    <span style="color:#a3a3a3;">{{ g.label }}</span>
+                    <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:600;color:{{ g.color }};">{{ g.val }}</span>
+                  </div>
+                </sc-for>
+                <div style="margin-top:14px;padding:13px;background:#0f0f0f;border:1px solid #262626;border-radius:8px;display:flex;align-items:center;gap:12px;">
+                  <div style="width:9px;height:9px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 0 3px rgba(34,197,94,0.15);"></div>
+                  <div><div style="font-size:12.5px;font-weight:600;">Kill switch ARMED</div><div style="font-size:11px;color:#737373;">halts all execution instantly</div></div>
+                  <button onClick="{{ openKill }}" style="margin-left:auto;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-family:inherit;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;">Trigger kill</button>
+                </div>
+              </div>
+              <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+                <div style="font-size:11.5px;font-weight:600;color:#a3a3a3;margin-bottom:12px;letter-spacing:.3px;">BLOCKED ORDERS</div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 9px;border-radius:5px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;">risk_veto · 3</span>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 9px;border-radius:5px;background:#1f1f1f;border:1px solid #2e2e2e;color:#a3a3a3;">twak_block · 2</span>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 9px;border-radius:5px;background:#1f1f1f;border:1px solid #2e2e2e;color:#a3a3a3;">quote_rejected · 1</span>
+                </div>
+                <sc-for list="{{ blocked }}" as="b" hint-placeholder-count="3">
+                  <div style="display:flex;gap:11px;padding:9px 0;border-bottom:1px solid #1a1a1a;align-items:center;">
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 7px;border-radius:4px;background:#1f1f1f;color:#a3a3a3;flex:none;">{{ b.kind }}</span>
+                    <span style="font-size:11.5px;color:#a3a3a3;flex:1;">{{ b.detail }}</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#525252;">{{ b.time }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ROUTE PLACEHOLDERS (filled in next) -->
+    <sc-if value="{{ isResearch }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;height:100vh;">
+      <!-- mode-wall ribbon + steps -->
+      <div style="padding:16px 28px;border-bottom:1px dashed rgba(99,102,241,0.45);background:linear-gradient(90deg,rgba(99,102,241,0.06),transparent);display:flex;align-items:center;gap:18px;flex:none;">
+        <div style="font-size:16px;font-weight:700;">Strategy Research</div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:5px;border:1px dashed #6366f1;color:#a5b4fc;background:rgba(99,102,241,0.08);">HYPOTHETICAL</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:4px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#4f46a8;padding:4px 8px;">market_mode</span><span style="color:#333;">→</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#a5b4fc;font-weight:600;background:rgba(99,102,241,0.14);border:1px solid rgba(99,102,241,0.3);border-radius:5px;padding:4px 9px;">author_spec</span><span style="color:#333;">→</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#525252;padding:4px 8px;">import_candles</span><span style="color:#333;">→</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#525252;padding:4px 8px;">backtest</span><span style="color:#333;">→</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#525252;padding:4px 8px;">prove-it</span>
+        </div>
+      </div>
+
+      <div style="flex:1;display:grid;grid-template-columns:228px 1fr 308px;min-height:0;">
+        <!-- LEFT NAV -->
+        <div style="border-right:1px solid #262626;padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;">
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#525252;padding:0 8px 8px;">RESEARCH SESSIONS</div>
+            <div style="display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.25);cursor:pointer;">
+              <span style="width:6px;height:6px;border-radius:50%;background:#6366f1;flex:none;"></span>
+              <div style="min-width:0;"><div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Reduce whipsaw on chop</div><div style="font-size:10.5px;color:#737373;">active · 12 turns</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;" style-hover="background:#161616;">
+              <span style="width:6px;height:6px;border-radius:50%;background:#333;flex:none;"></span>
+              <div style="min-width:0;"><div style="font-size:12.5px;color:#d4d4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Volatility regime filter</div><div style="font-size:10.5px;color:#737373;">3d ago · 8 turns</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;" style-hover="background:#161616;">
+              <span style="width:6px;height:6px;border-radius:50%;background:#333;flex:none;"></span>
+              <div style="min-width:0;"><div style="font-size:12.5px;color:#d4d4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Session-time gating</div><div style="font-size:10.5px;color:#737373;">1w ago · 21 turns</div></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#525252;padding:0 8px 8px;">GENERATED STRATEGIES</div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#a5b4fc;cursor:pointer;" style-hover="background:#161616;"><span>◆</span> mom_breakout_v7</div>
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#737373;cursor:pointer;" style-hover="background:#161616;"><span style="color:#333;">◇</span> mom_breakout_v6</div>
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#737373;cursor:pointer;" style-hover="background:#161616;"><span style="color:#333;">◇</span> mom_breakout_v5</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER SURFACE -->
+        <div style="overflow-y:auto;padding:22px 28px;display:flex;flex-direction:column;gap:16px;">
+          <!-- watchlist select -->
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;color:#737373;">Watchlist</span>
+            <div style="display:flex;gap:2px;background:#0f0f0f;border:1px solid #262626;border-radius:7px;padding:3px;">
+              <div style="font-size:11.5px;padding:5px 11px;border-radius:5px;color:#a5b4fc;background:rgba(99,102,241,0.14);cursor:pointer;">Crypto Majors</div>
+              <div style="font-size:11.5px;padding:5px 11px;border-radius:5px;color:#737373;cursor:pointer;">Crypto Momentum</div>
+              <div style="font-size:11.5px;padding:5px 11px;border-radius:5px;color:#737373;cursor:pointer;">Forex Majors</div>
+              <div style="font-size:11.5px;padding:5px 11px;border-radius:5px;color:#737373;cursor:pointer;">US Equities</div>
+              <div style="font-size:11.5px;padding:5px 11px;border-radius:5px;color:#737373;cursor:pointer;">Custom</div>
+            </div>
+          </div>
+
+          <!-- conversation thread -->
+          <div style="display:flex;gap:12px;">
+            <div style="width:28px;height:28px;border-radius:7px;background:#1f1f1f;border:1px solid #262626;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#a3a3a3;flex:none;">OP</div>
+            <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:13px 15px;font-size:13px;color:#d4d4d4;line-height:1.6;">v6 bleeds on low-volatility chop — entries fire on noise. Can we make the breakout condition stricter without killing trade frequency?</div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <div style="width:28px;height:28px;border-radius:7px;background:rgba(99,102,241,0.14);border:1px solid rgba(99,102,241,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;color:#a5b4fc;flex:none;">✦</div>
+            <div style="flex:1;font-size:13px;color:#d4d4d4;line-height:1.7;">
+              The whipsaw clusters in sub-median ATR windows. Two levers trade off against each other here — a volatility floor cuts false entries but thins frequency, while a confirmation candle preserves frequency at the cost of slower fills. Both as hypotheses below.
+            </div>
+          </div>
+
+          <!-- suggestion cards -->
+          <div style="margin-left:40px;display:flex;flex-direction:column;gap:12px;">
+            <div style="border:1.5px dashed rgba(99,102,241,0.4);border-radius:10px;padding:15px 16px;background:rgba(99,102,241,0.03);">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:4px;border:1px solid rgba(99,102,241,0.35);color:#a5b4fc;">ROBUSTNESS</span>
+                <span style="font-size:13.5px;font-weight:600;">Add an ATR volatility floor</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#525252;">hypothesis</span>
+              </div>
+              <div style="font-size:12.5px;color:#a3a3a3;line-height:1.6;margin-bottom:11px;">Gate entries on ATR(14) ≥ its 60-bar median. Removes ~70% of chop-window false breakouts; expected to cut trade frequency by ~18%.</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;background:#0f0f0f;border:1px solid #1f1f1f;border-radius:6px;padding:10px 12px;color:#a3a3a3;line-height:1.7;"><span style="color:#525252;">— entry:</span> mom_score &gt; 0.7<br><span style="color:#22c55e;">+ entry:</span> mom_score &gt; 0.7 <span style="color:#a5b4fc;">AND atr_14 &gt;= atr_median_60</span></div>
+              <div style="margin-top:11px;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;color:#737373;">Targets flaw:</span><span style="font-size:11.5px;color:#d4d4d4;">noise entries in low-vol regimes</span>
+                <button style="margin-left:auto;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.35);color:#a5b4fc;font-family:inherit;font-size:11.5px;font-weight:600;padding:6px 13px;border-radius:6px;cursor:pointer;">Apply to v7</button>
+              </div>
+            </div>
+            <div style="border:1.5px dashed rgba(99,102,241,0.4);border-radius:10px;padding:15px 16px;background:rgba(99,102,241,0.03);">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:4px;border:1px solid rgba(99,102,241,0.35);color:#a5b4fc;">FREQUENCY</span>
+                <span style="font-size:13.5px;font-weight:600;">Require a confirmation close</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#525252;">hypothesis</span>
+              </div>
+              <div style="font-size:12.5px;color:#a3a3a3;line-height:1.6;margin-bottom:11px;">Wait one 1H close beyond the breakout level before entry. Preserves frequency vs. the ATR floor; trades fill ~1 bar later with slightly worse average price.</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;background:#0f0f0f;border:1px solid #1f1f1f;border-radius:6px;padding:10px 12px;color:#a3a3a3;line-height:1.7;"><span style="color:#a5b4fc;">+ filter:</span> close[0] &gt; breakout_level for 1 bar</div>
+              <div style="margin-top:11px;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;color:#737373;">Targets flaw:</span><span style="font-size:11.5px;color:#d4d4d4;">premature fills on wicks</span>
+                <button style="margin-left:auto;background:transparent;border:1px solid #333;color:#a3a3a3;font-family:inherit;font-size:11.5px;font-weight:600;padding:6px 13px;border-radius:6px;cursor:pointer;">Apply to v7</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- composer -->
+          <div style="margin-top:auto;display:flex;gap:10px;align-items:center;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:6px 6px 6px 14px;">
+            <input placeholder="Ask the research agent…" style="flex:1;background:transparent;border:none;outline:none;color:#fafafa;font-family:inherit;font-size:13px;"/>
+            <button onClick="{{ goBacktest }}" style="background:#6366f1;border:none;color:#fff;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:7px;cursor:pointer;">Backtest v7 →</button>
+          </div>
+        </div>
+
+        <!-- RIGHT VERSIONS + CONFIG -->
+        <div style="border-left:1px solid #262626;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#525252;margin-bottom:10px;">VERSIONS</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;border:1px solid rgba(99,102,241,0.3);background:rgba(99,102,241,0.08);">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#a5b4fc;">V-v7</span>
+                <span style="font-size:11px;color:#737373;">draft</span>
+                <span style="margin-left:auto;font-size:10.5px;color:#a5b4fc;font-family:'JetBrains Mono',monospace;">+2 rules</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;" style-hover="background:#161616;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#d4d4d4;">V-v6</span><span style="font-size:11px;color:#737373;">backtested</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#737373;">PF 1.41</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;" style-hover="background:#161616;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#d4d4d4;">V-v5</span><span style="font-size:11px;color:#737373;">backtested</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#737373;">PF 1.28</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;" style-hover="background:#161616;">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#737373;">V-v4</span><span style="font-size:11px;color:#525252;">archived</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#525252;margin-bottom:10px;">CONFIG</div>
+            <div style="background:#171717;border:1px solid #262626;border-radius:9px;padding:13px;">
+              <div style="display:flex;padding:6px 0;border-bottom:1px solid #1a1a1a;font-size:12px;"><span style="color:#a3a3a3;">Timeframe</span><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;">1H</span></div>
+              <div style="display:flex;padding:6px 0;border-bottom:1px solid #1a1a1a;font-size:12px;"><span style="color:#a3a3a3;">Universe</span><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;">BTC, ETH</span></div>
+              <div style="display:flex;padding:6px 0;border-bottom:1px solid #1a1a1a;font-size:12px;"><span style="color:#a3a3a3;">Risk / trade</span><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;">1.0%</span></div>
+              <div style="display:flex;padding:6px 0;font-size:12px;"><span style="color:#a3a3a3;">Vol floor</span><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;color:#a5b4fc;">atr_med_60</span></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#525252;margin-bottom:10px;">GENERATED FILES</div>
+            <div style="display:flex;flex-direction:column;gap:4px;font-family:'JetBrains Mono',monospace;font-size:11.5px;">
+              <div style="display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;color:#d4d4d4;cursor:pointer;" style-hover="background:#161616;"><span style="color:#6366f1;">▢</span>strategy.yaml</div>
+              <div style="display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;color:#d4d4d4;cursor:pointer;" style-hover="background:#161616;"><span style="color:#6366f1;">▢</span>risk-model.ts</div>
+              <div style="display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;color:#d4d4d4;cursor:pointer;" style-hover="background:#161616;"><span style="color:#6366f1;">▢</span>execution-rules.md</div>
+              <div style="display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;color:#d4d4d4;cursor:pointer;" style-hover="background:#161616;"><span style="color:#6366f1;">▢</span>signal-definition.json</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isBacktest }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1280px;width:100%;margin:0 auto;padding:0 32px 64px;">
+      <!-- mode-wall header -->
+      <header style="padding:22px 0 16px;display:flex;align-items:center;gap:16px;border-bottom:1px dashed rgba(99,102,241,0.45);">
+        <div style="font-size:18px;font-weight:700;">Backtesting</div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:5px;border:1px dashed #6366f1;color:#a5b4fc;background:rgba(99,102,241,0.08);">HYPOTHETICAL</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#a3a3a3;">mom_breakout_v7 · 18,432 candles · BTC,ETH 1H</span>
+        <div style="margin-left:auto;display:flex;gap:10px;">
+          <button style="background:transparent;border:1px solid #333;color:#d4d4d4;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:7px;cursor:pointer;">Re-run</button>
+          <button onClick="{{ openPromote }}" style="background:#22c55e;border:1px solid #22c55e;color:#0a0a0a;font-family:inherit;font-size:12.5px;font-weight:700;padding:9px 17px;border-radius:7px;cursor:pointer;">Promote →</button>
+        </div>
+      </header>
+
+      <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;margin-top:20px;align-items:start;">
+        <!-- LEFT: presets + risk fields -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="background:#171717;border:1px dashed rgba(99,102,241,0.35);border-radius:10px;padding:16px;">
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:.5px;color:#a3a3a3;margin-bottom:12px;">PRESET</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="text-align:center;padding:11px;border-radius:7px;border:1px solid #262626;font-size:12px;color:#a3a3a3;cursor:pointer;" style-hover="border-color:#333;">Conservative</div>
+              <div style="text-align:center;padding:11px;border-radius:7px;border:1px solid rgba(99,102,241,0.5);background:rgba(99,102,241,0.1);font-size:12px;font-weight:600;color:#a5b4fc;cursor:pointer;">Balanced</div>
+              <div style="text-align:center;padding:11px;border-radius:7px;border:1px solid #262626;font-size:12px;color:#a3a3a3;cursor:pointer;" style-hover="border-color:#333;">Aggressive</div>
+              <div style="text-align:center;padding:11px;border-radius:7px;border:1px solid #262626;font-size:12px;color:#a3a3a3;cursor:pointer;" style-hover="border-color:#333;">Custom</div>
+            </div>
+          </div>
+          <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px;">
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:.5px;color:#a3a3a3;margin-bottom:6px;">RISK CONTROLS</div>
+            <sc-for list="{{ riskFields }}" as="f" hint-placeholder-count="10">
+              <div style="display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #1a1a1a;">
+                <span style="font-size:12px;color:#a3a3a3;">{{ f.label }}</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;background:#0f0f0f;border:1px solid #262626;border-radius:5px;padding:4px 9px;min-width:64px;text-align:right;">{{ f.val }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- RIGHT: report pane -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="background:#171717;border:1px solid #262626;border-radius:10px;overflow:hidden;">
+            <div style="padding:14px 18px;border-bottom:1px solid #1f1f1f;display:flex;align-items:center;gap:12px;">
+              <div style="font-size:13px;font-weight:700;">Report</div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;">attempt 3 of 3</span>
+              <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:5px;border:1px solid rgba(99,102,241,0.4);color:#a5b4fc;background:rgba(99,102,241,0.08);">ALL GATES PASS</span>
+            </div>
+            <!-- KPI grid: neutral grayscale + indigo only -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#262626;">
+              <sc-for list="{{ btKpis }}" as="k" hint-placeholder-count="8">
+                <div style="background:#171717;padding:14px 16px;">
+                  <div style="font-size:10.5px;color:#737373;">{{ k.label }}</div>
+                  <div style="font-size:21px;font-weight:600;margin-top:5px;letter-spacing:-.3px;color:{{ k.color }};font-family:'JetBrains Mono',monospace;">{{ k.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- gate rows -->
+          <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px 18px;">
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:.5px;color:#a3a3a3;margin-bottom:12px;">GATES</div>
+            <sc-for list="{{ gates }}" as="g" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1a1a1a;">
+                <span style="{{ g.chip }}">{{ g.status }}</span>
+                <span style="font-size:12.5px;color:#d4d4d4;">{{ g.label }}</span>
+                <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#a3a3a3;">{{ g.actual }} <span style="color:#525252;">/ {{ g.gate }}</span></span>
+              </div>
+            </sc-for>
+            <div style="margin-top:12px;font-size:11.5px;color:#737373;background:#0f0f0f;border:1px solid #1f1f1f;border-radius:6px;padding:10px 12px;line-height:1.5;">Out-of-sample window is 14 days — below the 30-day preference. Advisory only; results may be less stable across regimes.</div>
+          </div>
+
+          <!-- attempts -->
+          <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:16px 18px;">
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:.5px;color:#a3a3a3;margin-bottom:12px;">ATTEMPTS</div>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;background:#0f0f0f;border:1px solid #262626;border-radius:8px;padding:12px;"><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;">v5 · attempt 1</div><div style="font-size:12px;color:#a3a3a3;margin-top:4px;">2 gates failed</div></div>
+              <div style="flex:1;background:#0f0f0f;border:1px solid #262626;border-radius:8px;padding:12px;"><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;">v6 · attempt 2</div><div style="font-size:12px;color:#a3a3a3;margin-top:4px;">1 gate failed</div></div>
+              <div style="flex:1;background:#0f0f0f;border:1px solid rgba(99,102,241,0.35);border-radius:8px;padding:12px;"><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#a5b4fc;">v7 · attempt 3</div><div style="font-size:12px;color:#a5b4fc;margin-top:4px;">all pass</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:880px;width:100%;margin:0 auto;padding:0 32px 64px;">
+      <header style="padding:22px 0 18px;border-bottom:1px solid #1a1a1a;"><div style="font-size:18px;font-weight:700;">Settings</div><div style="font-size:12.5px;color:#737373;margin-top:3px;">Agent configuration · connection · operator controls</div></header>
+
+      <div style="margin-top:22px;display:flex;flex-direction:column;gap:16px;">
+        <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:18px 20px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:14px;">Agent</div>
+          <div style="display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #1a1a1a;"><div><div style="font-size:13px;">Display name</div><div style="font-size:11.5px;color:#737373;">Shown across the console</div></div><input value="Meridian-3" style="margin-left:auto;background:#0f0f0f;border:1px solid #262626;border-radius:7px;padding:8px 12px;color:#fafafa;font-family:inherit;font-size:12.5px;outline:none;width:180px;" style-focus="border-color:#6366f1;"/></div>
+          <div style="display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #1a1a1a;"><div><div style="font-size:13px;">Default timeframe</div><div style="font-size:11.5px;color:#737373;">Strategy evaluation interval</div></div><div style="margin-left:auto;display:flex;gap:2px;background:#0f0f0f;border:1px solid #262626;border-radius:7px;padding:3px;"><div style="font-size:11.5px;padding:5px 10px;border-radius:5px;color:#737373;cursor:pointer;">15m</div><div style="font-size:11.5px;padding:5px 10px;border-radius:5px;background:rgba(99,102,241,0.14);color:#a5b4fc;cursor:pointer;">1H</div><div style="font-size:11.5px;padding:5px 10px;border-radius:5px;color:#737373;cursor:pointer;">4H</div></div></div>
+          <div style="display:flex;align-items:center;padding:11px 0;"><div><div style="font-size:13px;">Auto-promote on eligibility</div><div style="font-size:11.5px;color:#737373;">Require manual confirmation before LIVE</div></div><div style="margin-left:auto;width:42px;height:24px;border-radius:14px;background:#262626;position:relative;cursor:pointer;"><div style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#737373;"></div></div></div>
+        </div>
+
+        <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:18px 20px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:14px;">Connection</div>
+          <div style="display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #1a1a1a;"><div style="font-size:13px;">Network</div><div style="margin-left:auto;display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:2px;border:1px solid #6366f1;background:rgba(99,102,241,0.25);"></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">BSC · Mainnet</span></div></div>
+          <div style="display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #1a1a1a;"><div style="font-size:13px;">RPC endpoint</div><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#a3a3a3;">https://bsc-dataseed.bnbchain.org</span></div>
+          <div style="display:flex;align-items:center;padding:11px 0;"><div style="font-size:13px;">Operator wallet</div><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#a3a3a3;">0x7a4f9b2c…c2e1</span></div>
+        </div>
+
+        <div style="background:#171717;border:1px solid #262626;border-radius:10px;padding:18px 20px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px;">API keys</div>
+          <div style="font-size:11.5px;color:#737373;margin-bottom:14px;">Read-only market data and execution credentials.</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#0f0f0f;border:1px solid #262626;border-radius:8px;margin-bottom:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;">MARKET_DATA</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#a3a3a3;">sk_live_••••••••••••4f9b</span><span style="margin-left:auto;font-size:11.5px;color:#a5b4fc;cursor:pointer;">Rotate</span></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#0f0f0f;border:1px solid #262626;border-radius:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;">EXECUTION</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#a3a3a3;">sk_live_••••••••••••a17c</span><span style="margin-left:auto;font-size:11.5px;color:#a5b4fc;cursor:pointer;">Rotate</span></div>
+        </div>
+
+        <div style="background:#171717;border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:18px 20px;">
+          <div style="font-size:13px;font-weight:700;color:#fca5a5;margin-bottom:4px;">Operator controls</div>
+          <div style="font-size:11.5px;color:#737373;margin-bottom:14px;">High-severity actions. Each requires confirmation.</div>
+          <div style="display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #1a1a1a;"><div><div style="font-size:13px;">Kill switch</div><div style="font-size:11.5px;color:#737373;">Halt all execution immediately</div></div><button onClick="{{ openKill }}" style="margin-left:auto;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-family:inherit;font-size:12px;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer;">Trigger kill</button></div>
+          <div style="display:flex;align-items:center;padding:11px 0;"><div><div style="font-size:13px;">Demotion drill</div><div style="font-size:11.5px;color:#737373;">Simulate a breached rule to test the demotion path</div></div><button onClick="{{ runDrill }}" style="margin-left:auto;background:transparent;border:1px solid #333;color:#d4d4d4;font-family:inherit;font-size:12px;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer;">Run drill</button></div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+  </main>
+
+  <!-- KILL SWITCH MODAL -->
+  <sc-if value="{{ killOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(2px);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeup .18s ease;" onClick="{{ closeKill }}">
+      <div onClick="{{ stop }}" style="width:440px;background:#171717;border:1px solid rgba(239,68,68,0.45);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(239,68,68,0.1);overflow:hidden;">
+        <div style="padding:20px 22px;border-bottom:1px solid #262626;display:flex;align-items:center;gap:12px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);display:flex;align-items:center;justify-content:center;color:#ef4444;font-size:18px;">⏻</div>
+          <div><div style="font-size:15px;font-weight:700;">Trigger kill switch</div><div style="font-size:12px;color:#a3a3a3;">Highest-severity action</div></div>
+        </div>
+        <div style="padding:20px 22px;">
+          <div style="font-size:13px;color:#d4d4d4;line-height:1.6;">This halts all execution for <b>Meridian-3</b> immediately, cancels open orders, and disarms the agent. Paper track record is preserved.</div>
+          <div style="margin-top:16px;font-size:12px;color:#a3a3a3;margin-bottom:7px;">Type <span style="font-family:'JetBrains Mono',monospace;color:#fca5a5;font-weight:600;">KILL</span> to confirm</div>
+          <input value="{{ killText }}" onInput="{{ onKillInput }}" placeholder="KILL" style="width:100%;background:#0f0f0f;border:1px solid #262626;border-radius:7px;padding:11px 13px;color:#fafafa;font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;letter-spacing:1px;" style-focus="border-color:#ef4444;"/>
+        </div>
+        <div style="padding:16px 22px;border-top:1px solid #262626;display:flex;gap:10px;justify-content:flex-end;">
+          <button onClick="{{ closeKill }}" style="background:transparent;border:1px solid #333;color:#d4d4d4;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:7px;cursor:pointer;">Cancel</button>
+          <button onClick="{{ confirmKill }}" disabled="{{ killDisabled }}" style="{{ killBtnStyle }}">Halt execution</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- PROMOTE MODAL -->
+  <sc-if value="{{ promoteOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(2px);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeup .18s ease;" onClick="{{ closePromote }}">
+      <div onClick="{{ stop }}" style="width:460px;background:#171717;border:1px solid rgba(34,197,94,0.4);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.6);overflow:hidden;">
+        <div style="padding:20px 22px;border-bottom:1px solid #262626;display:flex;align-items:center;gap:12px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);display:flex;align-items:center;justify-content:center;color:#22c55e;font-size:16px;">▲</div>
+          <div><div style="font-size:15px;font-weight:700;">Switch to real capital on BSC</div><div style="font-size:12px;color:#a3a3a3;">Hand-off from paper to LIVE</div></div>
+        </div>
+        <div style="padding:20px 22px;">
+          <div style="font-size:13px;color:#d4d4d4;line-height:1.6;">Meridian-3 has met all eligibility gates. Promoting deploys real capital and flips the agent to <span style="color:#22c55e;font-weight:600;">LIVE</span>. The kill switch remains armed.</div>
+          <div style="margin-top:16px;display:flex;gap:12px;">
+            <div style="flex:1;background:#0f0f0f;border:1px solid #262626;border-radius:8px;padding:12px;"><div style="font-size:10.5px;color:#737373;text-transform:uppercase;letter-spacing:.4px;">Initial capital</div><div style="font-size:18px;font-weight:600;margin-top:4px;font-family:'JetBrains Mono',monospace;">$5,000</div></div>
+            <div style="flex:1;background:#0f0f0f;border:1px solid #262626;border-radius:8px;padding:12px;"><div style="font-size:10.5px;color:#737373;text-transform:uppercase;letter-spacing:.4px;">Per-trade cap</div><div style="font-size:18px;font-weight:600;margin-top:4px;font-family:'JetBrains Mono',monospace;">$250</div></div>
+          </div>
+        </div>
+        <div style="padding:16px 22px;border-top:1px solid #262626;display:flex;gap:10px;justify-content:flex-end;">
+          <button onClick="{{ closePromote }}" style="background:transparent;border:1px solid #333;color:#d4d4d4;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:7px;cursor:pointer;">Cancel</button>
+          <button onClick="{{ closePromote }}" style="background:#22c55e;border:1px solid #22c55e;color:#0a0a0a;font-family:inherit;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:7px;cursor:pointer;">Promote to LIVE</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { route:'console', tab:'overview', killOpen:false, promoteOpen:false, killText:'', demoted:false };
+
+  go(r){ this.setState({route:r}); }
+  setTab(t){ this.setState({tab:t}); }
+
+  navStyle(r){
+    const a = this.state.route===r;
+    return `display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:13px;transition:background .12s;color:${a?'#fafafa':'#a3a3a3'};background:${a?'rgba(99,102,241,0.13)':'transparent'};box-shadow:${a?'inset 2px 0 0 #6366f1':'none'};font-weight:${a?600:450};`;
+  }
+  tabStyle(t){
+    const a = this.state.tab===t;
+    return `padding:10px 16px;font-size:13px;cursor:pointer;font-weight:${a?600:450};color:${a?'#fafafa':'#a3a3a3'};border-bottom:2px solid ${a?'#6366f1':'transparent'};margin-bottom:-1px;`;
+  }
+  ico(path){ return React.createElement('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','strokeWidth':1.8,'strokeLinecap':'round','strokeLinejoin':'round'}, path.map((d,i)=>React.createElement('path',{key:i,d}))); }
+
+  renderVals(){
+    const succ='#22c55e', dang='#ef4444', mut='#a3a3a3', txt='#fafafa';
+    const sideStyle=(s)=>`font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:.3px;background:${s==='LONG'?'rgba(99,102,241,0.12)':'#1f1f1f'};color:${s==='LONG'?'#a5b4fc':'#a3a3a3'};border:1px solid ${s==='LONG'?'rgba(99,102,241,0.3)':'#2e2e2e'};`;
+    const phasePill=`font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(99,102,241,0.12);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);`;
+    const tagStyle=(t)=>{
+      const map={EXECUTED:['#1f1f1f','#a3a3a3','#2e2e2e'],SKIPPED:['#1f1f1f','#737373','#2e2e2e'],RISK:['rgba(239,68,68,0.1)','#fca5a5','rgba(239,68,68,0.35)'],PROMOTION:['rgba(34,197,94,0.1)','#86efac','rgba(34,197,94,0.35)'],DEMOTION:['rgba(239,68,68,0.1)','#fca5a5','rgba(239,68,68,0.35)']};
+      const[b,c,br]=map[t]||map.EXECUTED;
+      return `font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;letter-spacing:.4px;padding:2px 7px;border-radius:4px;background:${b};color:${c};border:1px solid ${br};`;
+    };
+    const tagAccent=(t)=> (t==='RISK'||t==='DEMOTION')?'#ef4444':(t==='PROMOTION'?'#22c55e':'#262626');
+
+    const kpis=[
+      {label:'Net return',value:'+12.4%',sub:'+$1,240',color:succ},
+      {label:'Max drawdown',value:'-7.5%',sub:'peak-to-trough',color:dang},
+      {label:'Expectancy',value:'+0.38R',sub:'per trade',color:succ},
+      {label:'Trades / day',value:'6.2',sub:'156 total',color:txt},
+      {label:'Win rate',value:'58.3%',sub:'91 / 156',color:txt},
+      {label:'Return / DD',value:'1.65',sub:'MAR ratio',color:txt},
+      {label:'Sharpe',value:'1.84',sub:'annualized',color:txt},
+      {label:'Sortino',value:'2.41',sub:'downside-adj',color:txt},
+      {label:'Profit factor',value:'1.72',sub:'gross W/L',color:txt},
+      {label:'Capital eff.',value:'73%',sub:'deployed',color:txt},
+      {label:'Risk util.',value:'41%',sub:'of budget',color:txt},
+      {label:'Avg hold',value:'4.2h',sub:'median 3.1h',color:txt},
+    ];
+    const ind='#6366f1';
+    // ---- KPI strip / card-density tweaks ----
+    const kStyle=this.props.kpiStyle??'strip';
+    const dense=(this.props.kpiDensity??'standard')==='compact';
+    const kpiValSize=dense?'16px':'19px';
+    const cellPad=dense?'10px 13px':'13px 16px';
+    const kpiWrap = kStyle==='cards'
+      ? 'display:grid;grid-template-columns:repeat(6,1fr);gap:10px;'
+      : 'display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#262626;border:1px solid #262626;border-radius:10px;overflow:hidden;';
+    const kpiCell = kStyle==='cards'
+      ? `background:#171717;border:1px solid #262626;border-radius:9px;padding:${cellPad};`
+      : `background:#171717;padding:${cellPad};`;
+    const objectives=[
+      {label:'Net return ≥ +10%',cur:'+12.4%',target:'10%',pct:'100%',color:succ},
+      {label:'Max drawdown ≤ 10%',cur:'7.5%',target:'10%',pct:'75%',color:dang},
+      {label:'Profit factor ≥ 1.5',cur:'1.72',target:'1.5',pct:'100%',color:succ},
+      {label:'Min trades ≥ 200',cur:'156',target:'200',pct:'78%',color:ind},
+      {label:'Eval window ≥ 90d',cur:'64d',target:'90d',pct:'71%',color:ind},
+      {label:'Max consec. losses ≤ 6',cur:'4',target:'6',pct:'67%',color:ind},
+    ];
+    const headroom=[
+      {label:'Daily loss',val:'0.9% / 3.0%',pct:'30%',color:ind},
+      {label:'Risk budget',val:'41% / 100%',pct:'41%',color:ind},
+      {label:'Drawdown to ceiling',val:'7.5% / 10%',pct:'75%',color:dang},
+    ];
+
+    const mk=(time,pair,side,size,entry,exit,pnl,pos,fees,hold,risk,ver,conf)=>({
+      time,pair,side,size,entry,exit,pnl,pnlColor:pos?succ:dang,fees,hold,risk,ver,conf,phase:'PAPER',
+      sideStyle:sideStyle(side),phaseStyle:phasePill,rowStyle:'border-bottom:1px solid #1a1a1a;'
+    });
+    const trades=[
+      mk('14:22:08','BTC/USDT','LONG','0.042','67,412','68,140','+$30.58',true,'$1.84','3.4h','0.9%','V-v7','0.82'),
+      mk('11:48:31','ETH/USDT','LONG','0.61','3,512','3,488','-$14.64',false,'$0.92','1.8h','0.7%','V-v7','0.64'),
+      mk('09:15:55','BTC/USDT','SHORT','0.038','68,220','67,540','+$25.84',true,'$1.71','2.1h','0.8%','V-v7','0.77'),
+      mk('06:40:12','ETH/USDT','LONG','0.58','3,470','3,538','+$39.44',true,'$0.88','5.6h','0.9%','V-v6','0.71'),
+      mk('03:02:47','BTC/USDT','LONG','0.040','66,980','66,710','-$10.80',false,'$1.79','0.9h','0.6%','V-v6','0.58'),
+      mk('22:55:09','ETH/USDT','SHORT','0.55','3,560','3,502','+$31.90',true,'$0.84','4.3h','0.8%','V-v6','0.69'),
+      mk('19:31:22','BTC/USDT','LONG','0.044','66,210','66,990','+$34.32',true,'$1.88','6.1h','1.0%','V-v6','0.80'),
+      mk('16:08:40','ETH/USDT','LONG','0.60','3,438','3,418','-$12.00',false,'$0.90','1.2h','0.7%','V-v6','0.61'),
+      mk('12:44:18','BTC/USDT','SHORT','0.036','67,800','67,120','+$24.48',true,'$1.63','3.0h','0.7%','V-v5','0.73'),
+      mk('08:19:03','ETH/USDT','LONG','0.57','3,402','3,470','+$38.76',true,'$0.86','4.8h','0.9%','V-v5','0.75'),
+    ];
+    const trades3=trades.slice(0,3);
+
+    const J=(time,tag,title,body,meta)=>({time,tag,title,body,meta,tagStyle:tagStyle(tag),accent:tagAccent(tag)});
+    const journal=[
+      J('14:22','EXECUTED','Opened BTC/USDT long','Momentum score 0.82 crossed entry threshold on the 1H close; volatility regime nominal. Sized to 0.9% account risk with stop at 67,010.','signal=mom_breakout · conf=0.82 · stop=67,010 · size=0.042'),
+      J('13:05','RISK','Daily loss approaching soft limit','Cumulative session loss reached 0.9% against a 3.0% policy ceiling. No action required; flagged for the operator and logged.',null),
+      J('11:48','EXECUTED','Closed ETH/USDT long at stop','Price reverted through the 1H structure low before momentum confirmed. Exited at -0.42R, within expected loss distribution.','pnl=-$14.64 · R=-0.42 · hold=1.8h'),
+      J('09:16','EXECUTED','Opened BTC/USDT short','Bearish divergence on RSI with declining volume; momentum score -0.77. Sized 0.8% risk, stop at 68,520.',null),
+      J('07:30','SKIPPED','Skipped ETH/USDT setup','Spread widened to 4.1bps above the 3.0bps execution gate. Quote rejected by TWAK; no order submitted.','reason=quote_rejected · spread=4.1bps'),
+      J('04:12','RISK','Correlation cap engaged','Two open BTC-correlated positions hit the 0.7 correlation ceiling. Risk Engine vetoed a third correlated entry.','veto=correlation_cap · ρ=0.74'),
+      J('Jun 18','PROMOTION','Eligibility gate: net return met','Net return crossed +10% on a 60-day window. 4 of 6 objectives now satisfied; agent remains on paper pending trade-count and window gates.',null),
+    ];
+    const journal3=journal.slice(0,3);
+
+    const policyCfg=[
+      {label:'Max risk / trade',val:'1.0%'},
+      {label:'Daily loss limit',val:'3.0%'},
+      {label:'Max concurrent positions',val:'3'},
+      {label:'Correlation ceiling',val:'0.70'},
+      {label:'Max consecutive losses',val:'6'},
+    ];
+    const vetoes=[
+      {rule:'correlation_cap',detail:'Blocked 3rd BTC-correlated entry at ρ=0.74',time:'04:12'},
+      {rule:'daily_loss_guard',detail:'Pre-trade check held order; session loss 0.9%',time:'13:05'},
+      {rule:'max_concurrent',detail:'4th concurrent position rejected (limit 3)',time:'Jun 19'},
+    ];
+    const guardrails=[
+      {label:'Allowlist',val:'BTC, ETH',color:'#fafafa'},
+      {label:'Per-trade cap',val:'$250',color:'#fafafa'},
+      {label:'Daily cap',val:'$1,500',color:'#fafafa'},
+      {label:'Slippage bound',val:'0.30%',color:'#fafafa'},
+      {label:'Kill switch',val:'ARMED',color:'#22c55e'},
+    ];
+    const blocked=[
+      {kind:'twak_block',detail:'Per-trade cap exceeded — order trimmed to $250',time:'15:40'},
+      {kind:'risk_veto',detail:'Correlation ceiling — entry rejected',time:'04:12'},
+      {kind:'quote_rejected',detail:'Spread 4.1bps above 3.0bps gate',time:'07:30'},
+    ];
+
+    const badgePaper=`display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.5px;padding:5px 11px;border-radius:6px;background:rgba(99,102,241,0.12);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);`;
+    const badgeDem=`display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.5px;padding:5px 11px;border-radius:6px;background:rgba(234,179,8,0.1);color:#fde047;border:1px solid #ef4444;`;
+    const dem=this.state.demoted;
+
+    const killOk=this.state.killText.trim().toUpperCase()==='KILL';
+    const killBtn=`background:${killOk?'#ef4444':'#3a1a1a'};border:1px solid ${killOk?'#ef4444':'rgba(239,68,68,0.3)'};color:${killOk?'#0a0a0a':'#7a5050'};font-family:inherit;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:7px;cursor:${killOk?'pointer':'not-allowed'};`;
+
+    const riskFields=[
+      {label:'Max drawdown',val:'10.0%'},
+      {label:'Daily drawdown',val:'3.0%'},
+      {label:'Evaluation window',val:'90d'},
+      {label:'Trade floor',val:'200'},
+      {label:'Max consec. losses',val:'6'},
+      {label:'Sharpe',val:'≥ 1.5'},
+      {label:'Sortino',val:'≥ 2.0'},
+      {label:'Profit factor',val:'≥ 1.5'},
+      {label:'Trade count',val:'≥ 200'},
+      {label:'Asset universe',val:'BTC,ETH'},
+    ];
+    // report KPIs: neutral grayscale + indigo ONLY (mode wall — no green/red)
+    const btKpis=[
+      {label:'Net return',value:'+14.8%',color:'#a5b4fc'},
+      {label:'Max drawdown',value:'6.9%',color:'#fafafa'},
+      {label:'Sharpe',value:'1.91',color:'#fafafa'},
+      {label:'Sortino',value:'2.53',color:'#fafafa'},
+      {label:'Profit factor',value:'1.78',color:'#a5b4fc'},
+      {label:'Win rate',value:'59.6%',color:'#fafafa'},
+      {label:'Trades',value:'214',color:'#fafafa'},
+      {label:'Expectancy',value:'+0.41R',color:'#a5b4fc'},
+    ];
+    // gate chips: indigo (pass) / neutral (advisory) — never emerald
+    const gatePass=`font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:4px;background:rgba(99,102,241,0.12);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);`;
+    const gateAdv=`font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:4px;background:#1f1f1f;color:#a3a3a3;border:1px solid #2e2e2e;`;
+    const gates=[
+      {status:'PASS',chip:gatePass,label:'Profit factor',actual:'1.78',gate:'1.50'},
+      {status:'PASS',chip:gatePass,label:'Max drawdown',actual:'6.9%',gate:'10.0%'},
+      {status:'PASS',chip:gatePass,label:'Sharpe ratio',actual:'1.91',gate:'1.50'},
+      {status:'PASS',chip:gatePass,label:'Trade count',actual:'214',gate:'200'},
+      {status:'ADVISORY',chip:gateAdv,label:'Out-of-sample window',actual:'14d',gate:'30d'},
+    ];
+
+    const P=(d)=>this.ico(d);
+    return {
+      riskFields, btKpis, gates,
+      openPromote:()=>this.setState({promoteOpen:true}),
+      runDrill:()=>this.setState({demoted:true,route:'console'}),
+      isConsole:this.state.route==='console', isResearch:this.state.route==='research',
+      isBacktest:this.state.route==='backtest', isSettings:this.state.route==='settings',
+      goConsole:()=>this.go('console'), goSettings:()=>this.go('settings'),
+      goResearch:()=>this.go('research'), goBacktest:()=>this.go('backtest'),
+      navConsole:this.navStyle('console'), navSettings:this.navStyle('settings'),
+      navResearch:this.navStyle('research'), navBacktest:this.navStyle('backtest'),
+      icoConsole:P(['M4 5h16v6H4z','M4 15h7v4H4z','M14 15h6v4h-6z']),
+      icoSettings:P(['M12 15a3 3 0 100-6 3 3 0 000 6z','M19 12a7 7 0 00-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 00-1.7-1L14.5 2h-5l-.3 2.6a7 7 0 00-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 000 2l-2 1.6 2 3.4 2.4-1a7 7 0 001.7 1l.3 2.8h5l.3-2.8a7 7 0 001.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']),
+      icoResearch:P(['M9 3v13.5a3.5 3.5 0 11-2-3.16','M9 3h6','M15 3v10.5a3.5 3.5 0 102 3.16']),
+      icoBacktest:P(['M3 3v18h18','M7 14l3-3 3 3 5-6']),
+      isOverview:this.state.tab==='overview', isTrades:this.state.tab==='trades',
+      isJournal:this.state.tab==='journal', isRisk:this.state.tab==='risk',
+      tabOverview:()=>this.setTab('overview'), tabTrades:()=>this.setTab('trades'),
+      tabJournal:()=>this.setTab('journal'), tabRisk:()=>this.setTab('risk'),
+      tOverview:this.tabStyle('overview'), tTrades:this.tabStyle('trades'),
+      tJournal:this.tabStyle('journal'), tRisk:this.tabStyle('risk'),
+      kpis, kpiWrap, kpiCell, kpiValSize, objectives, headroom, trades, trades3, journal, journal3, policyCfg, vetoes, guardrails, blocked,
+      badgeWrap: dem?badgeDem:badgePaper, badgeLabel: dem?'DEMOTED':'PAPER', badgeDot: dem?'#eab308':'#6366f1',
+      demoted:dem, clearDemotion:()=>this.setState({demoted:false}),
+      killOpen:this.state.killOpen, openKill:()=>this.setState({killOpen:true,killText:''}),
+      closeKill:()=>this.setState({killOpen:false}), onKillInput:(e)=>this.setState({killText:e.target.value}),
+      killText:this.state.killText, killDisabled:!killOk, killBtnStyle:killBtn,
+      confirmKill:()=> killOk && this.setState({killOpen:false,demoted:true}),
+      promoteOpen:this.state.promoteOpen, closePromote:()=>this.setState({promoteOpen:false}),
+      stop:(e)=>e.stopPropagation(),
+    };
+  }
+}
+</script>
+</body>
+</html>
